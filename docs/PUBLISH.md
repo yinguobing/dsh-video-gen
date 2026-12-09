@@ -69,8 +69,16 @@ git tag v0.1.1 && git push origin v0.1.1
 ## 发完要做的三件事
 
 1. `npm view @yinguobing/dsh-video-gen version` 确认 dist-tags.latest 到位
-2. 在干净 profile 里真装一遍：`dsh plugin --profile pubtest add @yinguobing/dsh-video-gen`，
-   然后 `dsh plugin --profile pubtest dump-config` 里能看到 `# == @yinguobing/dsh-video-gen`
+2. 在干净 profile 里真装一遍：
+
+   ```bash
+   dsh plugin --profile pubtest add @yinguobing/dsh-video-gen
+   dsh --profile pubtest --dump-config | grep -A2 dsh-video-gen
+   ```
+
+   要看到 `# == @yinguobing/dsh-video-gen` 和 `- id: video-gen`。
+   注意是 `dsh --dump-config`，**不是** `dsh plugin ... dump-config`——后者会把 dump-config
+   当 pnpm 子命令转发，报 `Command "dump-config" not found`。
 3. 索引里加一行（`dsh-plugins` 仓库的 `plugins.txt`），让 `dsh.yinguobing.cn/index.json` 带上它
 
 ## 发错了怎么办
