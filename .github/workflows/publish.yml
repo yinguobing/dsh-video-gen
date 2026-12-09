@@ -1,0 +1,57 @@
+name: publish
+
+# 用 npm trusted publishing（OIDC）发布：不需要 NPM_TOKEN，也不需要 2FA 验证码。
+#
+# 前置（在 npmjs.com 上做一次）：这个包的 Settings → Trusted publishing →
+# GitHub Actions，填 yinguobing / dsh-video-gen / publish.yml。
+# 每一条都必须和这里一致：仓库、工作流文件名（含 .yml）、以及下面这行的 id-token 权限。
+#
+# 为什么走这条路：npm 正在关掉「绕过 2FA 的发布 token」，本地 publish 会撞 403/409；
+# OIDC 换来的是**单次、绑定这次工作流运行**的短期凭证，也让 npm 自动生成 provenance。
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  id-token: write        # OIDC 换短期发布凭证，这一行不能少；也不要用 token 顶替
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          # 故意不设 NODE_AUTH_TOKEN：一旦有 token，npm 会优先用 token 而不是 OIDC，
+          # provenance 也就没了。
+
+      - name: npm 升到最新（trusted publishing 需要 >= 11.5.1）
+        run: |
+          npm install -g npm@latest
+          npm --version
+
+      - name: 跑测试
+        run: npm test
+
+      - name: 看这个版本发过没有（重跑要幂等）
+        id: check
+        run: |
+          NAME=$(node -p "require('./package.json').name")
+          VERSION=$(node -p "require('./package.json').version")
+          echo "正在看 $NAME@$VERSION"
+          if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::$NAME@$VERSION 已经在 registry 上了，跳过发布"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 发布
+        if: steps.check.outputs.skip == 'false'
+        run: npm publish --access public

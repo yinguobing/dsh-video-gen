@@ -1,0 +1,34 @@
+# video-gen —— 装配模板
+#
+# 这个文件随插件一起安装，只负责把插件挂上去。**故意不带配置**：
+# 占位路径（比如 /path/to/tela）会让第一次装的人点「启动服务」就吃一个启动失败。
+#
+# 配置有两个来源，后者优先：
+#   1. 这里的 config（默认值：serverUrl=127.0.0.1:8801、outputDir=<工作目录>/out/tela-video）
+#   2. ~/.config/dsh-video-gen.json —— 机器相关的路径写这里，换机器不用改仓库
+#
+# config 支持的字段：
+#   serverUrl    tela serve 地址，默认 http://127.0.0.1:8801
+#   outputDir    片子、海报帧与 studio-state.json 落盘目录
+#   serverBin    tela 可执行文件；留空则面板不能启停服务，但能连一个已在跑的
+#   serverArgs   启动 tela serve 时原样转给引擎的参数
+#   autoStart    插件加载时自动拉起服务，默认 false
+#   ffmpegBin    抽海报帧用的 ffmpeg，默认 PATH 里的 ffmpeg
+#
+# 一份能跑起来的 serverArgs（按你机器上的实际路径改）：
+#
+#   serve
+#   --checkpoint  minimax-h3-ref2va-int4.safetensors   # 名字就行，tela 在 $TELA_MODELS / ComfyUI 里找
+#   --lora        anyflow2_h3_ref2va_33b_4step_bf16.safetensors:1.0:branch
+#   --port        8801
+#   --quant       dit=w4a8
+#   --vram-budget 24gb
+#
+# 注意：--lora 的 :fold 只能配 INT8/BF16 底模；INT4 底模必须用 :branch。
+# 没有这个 LoRA 也能跑，只是回到引擎默认的 6 步阶梯（steps 只能是 4 或 8 时对不上，
+# 面板会按 4 步下发，引擎仍按自己的表走）。
+#
+# 部署细节（tela 安装、权重、许可证）见 docs/ENGINE.md。
+- insert:
+    - id: video-gen
+      name: '@yinguobing/dsh-video-gen'

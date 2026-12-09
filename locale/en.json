@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Video workbench",
+    "description": "A sidebar workbench for the local MiniMax-H3 (tela) engine. You and the agent share one parameter draft and one media library: either side can change prompt, duration, steps, aspect and seed, and both see every clip.",
+    "detail": "docs/DETAIL.md"
+  }
+}

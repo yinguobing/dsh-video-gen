@@ -1,0 +1,64 @@
+{
+  "name": "@yinguobing/dsh-video-gen",
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=24",
+    "dsh": ">=0.2.2-0 <1.0.0"
+  },
+  "type": "module",
+  "description": "视频生成：DeepSeek Harness 的本地出片工作台，人和 agent 共用一份参数草稿与一个素材库。需要本机先跑一个 tela serve（MiniMax-H3）。",
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "prompts",
+    "icon.svg"
+  ],
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar-right"
+      ]
+    }
+  },
+  "license": "MIT",
+  "author": "yinguobing",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yinguobing/dsh-video-gen.git"
+  },
+  "homepage": "https://github.com/yinguobing/dsh-video-gen#readme",
+  "bugs": {
+    "url": "https://github.com/yinguobing/dsh-video-gen/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "video-generation",
+    "minimax-h3",
+    "tela",
+    "local"
+  ],
+  "scripts": {
+    "test": "node --test"
+  }
+}
